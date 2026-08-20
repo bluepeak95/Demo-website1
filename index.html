@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c1720">
+<meta name="description" content="Website hotel premium dengan sistem booking langsung melalui WhatsApp.">
+<title>AURELIA HOTEL — Luxury Stay</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root{
+  --bg:#f5f3ef;
+  --surface:#fff;
+  --surface2:#eeeae3;
+  --dark:#0b171e;
+  --dark2:#12242d;
+  --gold:#c49a55;
+  --gold2:#e0bd7b;
+  --text:#162128;
+  --muted:#6d777b;
+  --border:rgba(11,23,30,.1);
+  --shadow:0 20px 60px rgba(11,23,30,.12);
+  --radius:24px;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  font-family:"DM Sans",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+button,
+input,
+select{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+img{
+  width:100%;
+  display:block;
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+/* =========================
+   LOADER
+========================= */
+
+.loader{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:var(--dark);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  transition:.7s ease;
+}
+
+.loader.hide{
+  opacity:0;
+  visibility:hidden;
+}
+
+.loader-inner{
+  text-align:center;
+  color:white;
+}
+
+.loader-logo{
+  font-family:"Playfair Display",serif;
+  font-size:38px;
+  letter-spacing:6px;
+}
+
+.loader-line{
+  width:120px;
+  height:2px;
+  background:rgba(255,255,255,.15);
+  margin:18px auto;
+  overflow:hidden;
+}
+
+.loader-line span{
+  display:block;
+  width:45%;
+  height:100%;
+  background:var(--gold);
+  animation:loading 1.1s infinite;
+}
+
+@keyframes loading{
+  from{transform:translateX(-100%)}
+  to{transform:translateX(300%)}
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.header{
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(1180px,calc(100% - 30px));
+  z-index:1000;
+  background:rgba(11,23,30,.84);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:18px;
+  padding:12px 16px;
+  box-shadow:0 12px 40px rgba(0,0,0,.15);
+}
+
+.nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.logo{
+  color:white;
+  font-family:"Playfair Display",serif;
+  font-size:21px;
+  letter-spacing:3px;
+  white-space:nowrap;
+}
+
+.logo small{
+  display:block;
+  color:var(--gold2);
+  font-family:"DM Sans",sans-serif;
+  font-size:7px;
+  letter-spacing:4px;
+  text-align:center;
+  margin-top:-2px;
+}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+.nav-links button{
+  background:transparent;
+  color:rgba(255,255,255,.7);
+  border:0;
+  padding:11px 16px;
+  border-radius:12px;
+  transition:.25s;
+}
+
+.nav-links button:hover,
+.nav-links button.active{
+  background:rgba(255,255,255,.09);
+  color:white;
+}
+
+.nav-book{
+  border:0;
+  padding:12px 18px;
+  border-radius:12px;
+  background:var(--gold);
+  color:white;
+  font-weight:700;
+  transition:.25s;
+}
+
+.nav-book:hover{
+  background:var(--gold2);
+  transform:translateY(-2px);
+}
+
+.menu{
+  display:none;
+  width:44px;
+  height:44px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  background:transparent;
+  color:white;
+  font-size:22px;
+}
+
+/* =========================
+   PAGE
+========================= */
+
+.page{
+  display:none;
+  min-height:100vh;
+  animation:pageIn .5s ease;
+}
+
+.page.active{
+  display:block;
+}
+
+@keyframes pageIn{
+  from{
+    opacity:0;
+    transform:translateY(15px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero{
+  min-height:100vh;
+  position:relative;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  color:white;
+  background:
+    linear-gradient(90deg,rgba(6,15,20,.9),rgba(6,15,20,.42),rgba(6,15,20,.15)),
+    url("https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=2000&q=90")
+    center/cover;
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:180px;
+  background:linear-gradient(transparent,var(--bg));
+}
+
+.hero-content{
+  width:min(1180px,calc(100% - 30px));
+  margin:auto;
+  padding-top:80px;
+  position:relative;
+  z-index:2;
+}
+
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--gold2);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:20px;
+}
+
+.eyebrow::before{
+  content:"";
+  width:42px;
+  height:1px;
+  background:var(--gold);
+}
+
+.hero h1{
+  max-width:760px;
+  font-family:"Playfair Display",serif;
+  font-size:clamp(48px,7vw,88px);
+  line-height:1.02;
+  font-weight:500;
+  margin-bottom:24px;
+}
+
+.hero h1 span{
+  color:var(--gold2);
+  font-style:italic;
+}
+
+.hero p{
+  max-width:560px;
+  color:rgba(255,255,255,.76);
+  line-height:1.8;
+  font-size:16px;
+}
+
+.hero-actions{
+  display:flex;
+  gap:12px;
+  margin-top:34px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  border:0;
+  padding:15px 22px;
+  border-radius:13px;
+  font-weight:700;
+  transition:.25s;
+}
+
+.btn-primary{
+  background:var(--gold);
+  color:white;
+}
+
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 30px rgba(196,154,85,.3);
+}
+
+.btn-outline{
+  color:white;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.25);
+}
+
+.btn-outline:hover{
+  background:white;
+  color:var(--dark);
+}
+
+.scroll-note{
+  position:absolute;
+  right:0;
+  bottom:50px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:rgba(255,255,255,.65);
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container{
+  width:min(1180px,calc(100% - 30px));
+  margin:auto;
+}
+
+.section{
+  padding:100px 0;
+}
+
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:30px;
+  margin-bottom:45px;
+}
+
+.section-label{
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:3px;
+  font-weight:700;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+
+.section-title{
+  font-family:"Playfair Display",serif;
+  font-size:clamp(34px,5vw,58px);
+  line-height:1.05;
+  font-weight:500;
+}
+
+.section-description{
+  color:var(--muted);
+  max-width:460px;
+  line-height:1.8;
+}
+
+/* =========================
+   FEATURES
+========================= */
+
+.features{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+}
+
+.feature{
+  padding:28px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  transition:.3s;
+}
+
+.feature:hover{
+  transform:translateY(-7px);
+  box-shadow:var(--shadow);
+}
+
+.feature-icon{
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  background:var(--surface2);
+  display:grid;
+  place-items:center;
+  font-size:22px;
+  margin-bottom:22px;
+}
+
+.feature h3{
+  font-size:17px;
+  margin-bottom:9px;
+}
+
+.feature p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+
+/* =========================
+   ROOMS PREVIEW
+========================= */
+
+.room-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.room-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  overflow:hidden;
+  border:1px solid var(--border);
+  transition:.3s;
+}
+
+.room-card:hover{
+  transform:translateY(-7px);
+  box-shadow:var(--shadow);
+}
+
+.room-image{
+  height:270px;
+  overflow:hidden;
+  position:relative;
+}
+
+.room-image img{
+  height:100%;
+  object-fit:cover;
+  transition:.6s;
+}
+
+.room-card:hover .room-image img{
+  transform:scale(1.07);
+}
+
+.room-tag{
+  position:absolute;
+  top:15px;
+  left:15px;
+  background:rgba(11,23,30,.85);
+  color:white;
+  padding:7px 11px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:700;
+}
+
+.room-info{
+  padding:24px;
+}
+
+.room-info h3{
+  font-family:"Playfair Display",serif;
+  font-size:25px;
+  margin-bottom:8px;
+}
+
+.room-meta{
+  display:flex;
+  gap:14px;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:18px;
+  flex-wrap:wrap;
+}
+
+.room-bottom{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.price{
+  font-weight:800;
+}
+
+.price small{
+  color:var(--muted);
+  font-weight:400;
+  font-size:11px;
+}
+
+.small-btn{
+  border:1px solid var(--border);
+  background:transparent;
+  border-radius:10px;
+  padding:10px 13px;
+  font-weight:700;
+}
+
+.small-btn:hover{
+  background:var(--dark);
+  color:white;
+}
+
+/* =========================
+   STORY
+========================= */
+
+.story{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:60px;
+  align-items:center;
+}
+
+.story-image{
+  height:620px;
+  border-radius:30px;
+  overflow:hidden;
+}
+
+.story-image img{
+  height:100%;
+  object-fit:cover;
+}
+
+.story-copy p{
+  color:var(--muted);
+  line-height:1.9;
+  margin:20px 0;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-top:30px;
+}
+
+.stat{
+  padding:18px;
+  background:white;
+  border-radius:15px;
+  border:1px solid var(--border);
+}
+
+.stat strong{
+  display:block;
+  font-family:"Playfair Display",serif;
+  font-size:28px;
+}
+
+.stat span{
+  color:var(--muted);
+  font-size:11px;
+}
+
+/* =========================
+   ROOMS PAGE
+========================= */
+
+.inner-hero{
+  padding:190px 0 90px;
+  background:var(--dark);
+  color:white;
+}
+
+.inner-hero h1{
+  font-family:"Playfair Display",serif;
+  font-size:clamp(48px,7vw,78px);
+  font-weight:500;
+  margin-bottom:20px;
+}
+
+.inner-hero p{
+  max-width:600px;
+  color:rgba(255,255,255,.65);
+  line-height:1.8;
+}
+
+.room-list{
+  padding:80px 0 110px;
+}
+
+.room-large{
+  display:grid;
+  grid-template-columns:1.15fr 1fr;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:28px;
+  overflow:hidden;
+  margin-bottom:25px;
+  box-shadow:0 10px 40px rgba(11,23,30,.05);
+}
+
+.room-large:nth-child(even){
+  grid-template-columns:1fr 1.15fr;
+}
+
+.room-large:nth-child(even) .room-large-image{
+  order:2;
+}
+
+.room-large-image{
+  min-height:430px;
+}
+
+.room-large-image img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.room-large-content{
+  padding:50px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.room-large-content h2{
+  font-family:"Playfair Display",serif;
+  font-size:40px;
+  margin-bottom:16px;
+}
+
+.room-large-content p{
+  color:var(--muted);
+  line-height:1.8;
+  margin-bottom:22px;
+}
+
+.room-features{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-bottom:28px;
+}
+
+.room-features span{
+  background:var(--surface2);
+  border-radius:30px;
+  padding:8px 12px;
+  font-size:11px;
+}
+
+/* =========================
+   BOOKING
+========================= */
+
+.booking-section{
+  padding:80px 0 110px;
+}
+
+.booking-layout{
+  display:grid;
+  grid-template-columns:.8fr 1.2fr;
+  gap:25px;
+}
+
+.booking-info{
+  background:var(--dark);
+  color:white;
+  border-radius:28px;
+  padding:45px;
+  position:relative;
+  overflow:hidden;
+}
+
+.booking-info::after{
+  content:"";
+  position:absolute;
+  width:260px;
+  height:260px;
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:50%;
+  right:-100px;
+  bottom:-100px;
+}
+
+.booking-info h2{
+  font-family:"Playfair Display",serif;
+  font-size:42px;
+  font-weight:500;
+  margin-bottom:20px;
+}
+
+.booking-info p{
+  color:rgba(255,255,255,.65);
+  line-height:1.8;
+}
+
+.booking-contact{
+  margin-top:35px;
+  display:grid;
+  gap:16px;
+}
+
+.contact-item{
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.contact-icon{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  background:rgba(255,255,255,.08);
+  border-radius:12px;
+}
+
+.contact-item div:last-child{
+  font-size:13px;
+  color:rgba(255,255,255,.72);
+}
+
+.booking-form{
+  background:white;
+  border-radius:28px;
+  padding:45px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+
+.form-title{
+  font-family:"Playfair Display",serif;
+  font-size:34px;
+  margin-bottom:7px;
+}
+
+.form-subtitle{
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:30px;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.field.full{
+  grid-column:1/-1;
+}
+
+.field label{
+  font-size:12px;
+  font-weight:700;
+}
+
+.field input,
+.field select{
+  width:100%;
+  border:1px solid #ddd;
+  background:#fafafa;
+  border-radius:12px;
+  padding:14px;
+  outline:none;
+  transition:.2s;
+}
+
+.field input:focus,
+.field select:focus{
+  border-color:var(--gold);
+  background:white;
+  box-shadow:0 0 0 4px rgba(196,154,85,.1);
+}
+
+.submit{
+  width:100%;
+  margin-top:22px;
+  padding:16px;
+  border:0;
+  border-radius:13px;
+  background:var(--dark);
+  color:white;
+  font-weight:800;
+  transition:.25s;
+}
+
+.submit:hover{
+  background:var(--gold);
+  transform:translateY(-2px);
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer{
+  background:var(--dark);
+  color:white;
+  padding:70px 0 25px;
+}
+
+.footer-grid{
+  display:grid;
+  grid-template-columns:1.5fr 1fr 1fr 1fr;
+  gap:40px;
+  padding-bottom:50px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.footer-brand h2{
+  font-family:"Playfair Display",serif;
+  font-size:30px;
+  letter-spacing:2px;
+  margin-bottom:15px;
+}
+
+.footer-brand p{
+  max-width:330px;
+  color:rgba(255,255,255,.55);
+  line-height:1.8;
+  font-size:13px;
+}
+
+.footer h4{
+  font-size:12px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--gold2);
+  margin-bottom:18px;
+}
+
+.footer ul{
+  list-style:none;
+  display:grid;
+  gap:12px;
+}
+
+.footer li,
+.footer a{
+  color:rgba(255,255,255,.58);
+  font-size:13px;
+}
+
+.footer a:hover{
+  color:white;
+}
+
+.copyright{
+  padding-top:25px;
+  color:rgba(255,255,255,.4);
+  font-size:11px;
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+}
+
+/* =========================
+   TOAST
+========================= */
+
+.toast{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:5000;
+  max-width:340px;
+  background:var(--dark);
+  color:white;
+  padding:16px 18px;
+  border-radius:15px;
+  box-shadow:0 15px 50px rgba(0,0,0,.25);
+  transform:translateY(150px);
+  opacity:0;
+  transition:.4s;
+  font-size:13px;
+}
+
+.toast.show{
+  transform:translateY(0);
+  opacity:1;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+
+  .nav-links{
+    position:absolute;
+    left:0;
+    right:0;
+    top:75px;
+    background:rgba(11,23,30,.97);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;
+    padding:10px;
+    flex-direction:column;
+    align-items:stretch;
+    display:none;
+  }
+
+  .nav-links.open{
+    display:flex;
+  }
+
+  .nav-links button{
+    text-align:left;
+    width:100%;
+  }
+
+  .menu{
+    display:block;
+  }
+
+  .nav-book{
+    display:none;
+  }
+
+  .features{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .room-grid{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .story{
+    grid-template-columns:1fr;
+  }
+
+  .story-image{
+    height:480px;
+  }
+
+  .booking-layout{
+    grid-template-columns:1fr;
+  }
+
+  .footer-grid{
+    grid-template-columns:1fr 1fr;
+  }
+}
+
+@media(max-width:650px){
+
+  .header{
+    top:10px;
+    width:calc(100% - 20px);
+  }
+
+  .logo{
+    font-size:18px;
+  }
+
+  .hero{
+    min-height:760px;
+  }
+
+  .hero-content{
+    padding-top:100px;
+  }
+
+  .hero h1{
+    font-size:48px;
+  }
+
+  .hero p{
+    font-size:14px;
+  }
+
+  .scroll-note{
+    display:none;
+  }
+
+  .section{
+    padding:70px 0;
+  }
+
+  .section-head{
+    display:block;
+  }
+
+  .section-description{
+    margin-top:18px;
+  }
+
+  .features,
+  .room-grid{
+    grid-template-columns:1fr;
+  }
+
+  .room-image{
+    height:250px;
+  }
+
+  .stats{
+    grid-template-columns:1fr 1fr 1fr;
+  }
+
+  .stat{
+    padding:14px 10px;
+  }
+
+  .stat strong{
+    font-size:23px;
+  }
+
+  .room-large,
+  .room-large:nth-child(even){
+    display:flex;
+    flex-direction:column;
+  }
+
+  .room-large:nth-child(even) .room-large-image{
+    order:0;
+  }
+
+  .room-large-image{
+    min-height:260px;
+  }
+
+  .room-large-content{
+    padding:28px;
+  }
+
+  .room-large-content h2{
+    font-size:32px;
+  }
+
+  .booking-info,
+  .booking-form{
+    padding:28px;
+  }
+
+  .booking-info h2{
+    font-size:34px;
+  }
+
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+
+  .field.full{
+    grid-column:auto;
+  }
+
+  .footer-grid{
+    grid-template-columns:1fr;
+  }
+
+  .copyright{
+    flex-direction:column;
+  }
+}
+
+@media(max-width:380px){
+
+  .hero h1{
+    font-size:42px;
+  }
+
+  .hero-actions .btn{
+    width:100%;
+  }
+
+  .stats{
+    gap:7px;
+  }
+
+  .stat strong{
+    font-size:20px;
+  }
+
+  .stat span{
+    font-size:9px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">AURELIA</div>
+    <div class="loader-line"><span></span></div>
+    <small style="color:#87949a;letter-spacing:3px;">LUXURY HOTEL</small>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <nav class="nav">
+
+    <button class="logo" onclick="showPage('home')">
+      AURELIA
+      <small>LUXURY HOTEL</small>
+    </button>
+
+    <div class="nav-links" id="navLinks">
+      <button class="nav-link active" data-page="home" onclick="showPage('home')">
+        Beranda
+      </button>
+      <button class="nav-link" data-page="rooms" onclick="showPage('rooms')">
+        Kamar
+      </button>
+      <button class="nav-link" data-page="booking" onclick="showPage('booking')">
+        Booking
+      </button>
+    </div>
+
+    <button class="nav-book" onclick="showPage('booking')">
+      Pesan Sekarang
+    </button>
+
+    <button class="menu" onclick="toggleMenu()" aria-label="Menu">
+      ☰
+    </button>
+
+  </nav>
+</header>
+
+
+<!-- =========================
+     PAGE 1 — HOME
+========================= -->
+
+<main id="home" class="page active">
+
+  <section class="hero">
+
+    <div class="hero-content">
+
+      <div class="eyebrow">
+        Pengalaman Menginap Premium
+      </div>
+
+      <h1>
+        Stay somewhere<br>
+        <span>worth remembering.</span>
+      </h1>
+
+      <p>
+        Nikmati perpaduan antara kenyamanan modern, pelayanan
+        personal, dan suasana eksklusif yang dirancang untuk
+        membuat setiap momen menginap Anda terasa istimewa.
+      </p>
+
+      <div class="hero-actions">
+
+        <button class="btn btn-primary" onclick="showPage('booking')">
+          Reservasi Kamar →
+        </button>
+
+        <button class="btn btn-outline" onclick="showPage('rooms')">
+          Jelajahi Kamar
+        </button>
+
+      </div>
+
+      <div class="scroll-note">
+        ↓ Explore our experience
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- FEATURES -->
+
+  <section class="section">
+
+    <div class="container">
+
+      <div class="section-head">
+
+        <div>
+          <div class="section-label">Why Aurelia</div>
+          <h2 class="section-title">
+            Dirancang untuk<br>kenyamanan Anda.
+          </h2>
+        </div>
+
+        <p class="section-description">
+          Setiap detail kami hadirkan untuk memberikan pengalaman
+          menginap yang nyaman, praktis, dan berkelas.
+        </p>
+
+      </div>
+
+      <div class="features">
+
+        <div class="feature">
+          <div class="feature-icon">✦</div>
+          <h3>Premium Rooms</h3>
+          <p>
+            Kamar modern dengan fasilitas lengkap dan suasana
+            yang tenang.
+          </p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">♨</div>
+          <h3>24/7 Service</h3>
+          <p>
+            Tim kami siap membantu kebutuhan Anda selama
+            berada di hotel.
+          </p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">⌁</div>
+          <h3>Free Wi-Fi</h3>
+          <p>
+            Internet cepat tersedia di seluruh area hotel
+            untuk kebutuhan Anda.
+          </p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">◈</div>
+          <h3>Strategic Location</h3>
+          <p>
+            Lokasi strategis untuk memudahkan perjalanan
+            bisnis maupun liburan.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ROOMS PREVIEW -->
+
+  <section class="section" style="background:#ebe7df;">
+
+    <div class="container">
+
+      <div class="section-head">
+
+        <div>
+          <div class="section-label">Our Rooms</div>
+          <h2 class="section-title">
+            Ruang untuk<br>beristirahat.
+          </h2>
+        </div>
+
+        <button class="small-btn" onclick="showPage('rooms')">
+          Lihat Semua Kamar →
+        </button>
+
+      </div>
+
+      <div class="room-grid">
+
+        <article class="room-card">
+
+          <div class="room-image">
+            <img
+              src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=85"
+              alt="Deluxe Room">
+            <span class="room-tag">POPULAR</span>
+          </div>
+
+          <div class="room-info">
+            <h3>Deluxe Room</h3>
+
+            <div class="room-meta">
+              <span>2 Guests</span>
+              <span>32 m²</span>
+              <span>King Bed</span>
+            </div>
+
+            <div class="room-bottom">
+              <div class="price">
+                Rp 850.000 <small>/ malam</small>
+              </div>
+
+              <button
+                class="small-btn"
+                onclick="selectRoom('Deluxe Room')">
+                Pilih
+              </button>
+            </div>
+          </div>
+
+        </article>
+
+
+        <article class="room-card">
+
+          <div class="room-image">
+            <img
+              src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85"
+              alt="Executive Room">
+          </div>
+
+          <div class="room-info">
+            <h3>Executive</h3>
+
+            <div class="room-meta">
+              <span>2 Guests</span>
+              <span>45 m²</span>
+              <span>King Bed</span>
+            </div>
+
+            <div class="room-bottom">
+              <div class="price">
+                Rp 1.250.000 <small>/ malam</small>
+              </div>
+
+              <button
+                class="small-btn"
+                onclick="selectRoom('Executive Room')">
+                Pilih
+              </button>
+            </div>
+          </div>
+
+        </article>
+
+
+        <article class="room-card">
+
+          <div class="room-image">
+            <img
+              src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85"
+              alt="Suite Room">
+            <span class="room-tag">PREMIUM</span>
+          </div>
+
+          <div class="room-info">
+            <h3>Luxury Suite</h3>
+
+            <div class="room-meta">
+              <span>4 Guests</span>
+              <span>70 m²</span>
+              <span>King Bed</span>
+            </div>
+
+            <div class="room-bottom">
+              <div class="price">
+                Rp 2.100.000 <small>/ malam</small>
+              </div>
+
+              <button
+                class="small-btn"
+                onclick="selectRoom('Luxury Suite')">
+                Pilih
+              </button>
+            </div>
+          </div>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- STORY -->
+
+  <section class="section">
+
+    <div class="container">
+
+      <div class="story">
+
+        <div class="story-image">
+          <img
+            src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=85"
+            alt="Aurelia Hotel">
+        </div>
+
+        <div class="story-copy">
+
+          <div class="section-label">The Aurelia Experience</div>
+
+          <h2 class="section-title">
+            Lebih dari sekadar<br>tempat menginap.
+          </h2>
+
+          <p>
+            Aurelia hadir untuk memberikan pengalaman hotel
+            yang terasa personal. Mulai dari kamar yang nyaman,
+            pelayanan yang responsif, hingga fasilitas yang
+            mendukung perjalanan Anda.
+          </p>
+
+          <p>
+            Baik untuk perjalanan bisnis maupun liburan,
+            kami ingin setiap tamu pulang dengan pengalaman
+            yang ingin mereka ulangi.
+          </p>
+
+          <div class="stats">
+
+            <div class="stat">
+              <strong>4.9</strong>
+              <span>Guest Rating</span>
+            </div>
+
+            <div class="stat">
+              <strong>24/7</strong>
+              <span>Guest Service</span>
+            </div>
+
+            <div class="stat">
+              <strong>100%</strong>
+              <span>Comfort</span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- =========================
+     PAGE 2 — ROOMS
+========================= -->
+
+<main id="rooms" class="page">
+
+  <section class="inner-hero">
+
+    <div class="container">
+
+      <div class="section-label">Stay With Us</div>
+
+      <h1>
+        Pilih ruang<br>favorit Anda.
+      </h1>
+
+      <p>
+        Temukan pilihan kamar yang dirancang untuk memberikan
+        kenyamanan terbaik sesuai kebutuhan perjalanan Anda.
+      </p>
+
+    </div>
+
+  </section>
+
+
+  <section class="room-list">
+
+    <div class="container">
+
+
+      <!-- ROOM 1 -->
+
+      <article class="room-large">
+
+        <div class="room-large-image">
+          <img
+            src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1400&q=90"
+            alt="Deluxe Room">
+        </div>
+
+        <div class="room-large-content">
+
+          <div class="section-label">01 / Deluxe</div>
+
+          <h2>Deluxe Room</h2>
+
+          <p>
+            Kamar nyaman dengan desain modern, tempat tidur
+            king-size, area kerja, dan jendela besar untuk
+            membuat waktu istirahat Anda semakin menyenangkan.
+          </p>
+
+          <div class="room-features">
+            <span>32 m²</span>
+            <span>2 Guests</span>
+            <span>King Bed</span>
+            <span>Smart TV</span>
+            <span>Wi-Fi</span>
+          </div>
+
+          <div class="room-bottom">
+
+            <div class="price">
+              Rp 850.000 <small>/ malam</small>
+            </div>
+
+            <button
+              class="btn btn-primary"
+              onclick="selectRoom('Deluxe Room')">
+              Booking
+            </button>
+
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <!-- ROOM 2 -->
+
+      <article class="room-large">
+
+        <div class="room-large-image">
+          <img
+            src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1400&q=90"
+            alt="Executive Room">
+        </div>
+
+        <div class="room-large-content">
+
+          <div class="section-label">02 / Executive</div>
+
+          <h2>Executive Room</h2>
+
+          <p>
+            Ruang yang lebih luas dengan fasilitas premium,
+            cocok untuk perjalanan bisnis maupun pasangan
+            yang menginginkan pengalaman lebih eksklusif.
+          </p>
+
+          <div class="room-features">
+            <span>45 m²</span>
+            <span>2 Guests</span>
+            <span>King Bed</span>
+            <span>Work Desk</span>
+            <span>Wi-Fi</span>
+          </div>
+
+          <div class="room-bottom">
+
+            <div class="price">
+              Rp 1.250.000 <small>/ malam</small>
+            </div>
+
+            <button
+              class="btn btn-primary"
+              onclick="selectRoom('Executive Room')">
+              Booking
+            </button>
+
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <!-- ROOM 3 -->
+
+      <article class="room-large">
+
+        <div class="room-large-image">
+          <img
+            src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1400&q=90"
+            alt="Luxury Suite">
+        </div>
+
+        <div class="room-large-content">
+
+          <div class="section-label">03 / Premium</div>
+
+          <h2>Luxury Suite</h2>
+
+          <p>
+            Pilihan terbaik untuk keluarga atau tamu yang
+            membutuhkan ruang lebih luas dengan suasana
+            premium dan fasilitas lengkap.
+          </p>
+
+          <div class="room-features">
+            <span>70 m²</span>
+            <span>4 Guests</span>
+            <span>King Bed</span>
+            <span>Living Room</span>
+            <span>Wi-Fi</span>
+          </div>
+
+          <div class="room-bottom">
+
+            <div class="price">
+              Rp 2.100.000 <small>/ malam</small>
+            </div>
+
+            <button
+              class="btn btn-primary"
+              onclick="selectRoom('Luxury Suite')">
+              Booking
+            </button>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- =========================
+     PAGE 3 — BOOKING
+========================= -->
+
+<main id="booking" class="page">
+
+  <section class="inner-hero">
+
+    <div class="container">
+
+      <div class="section-label">Reservation</div>
+
+      <h1>
+        Reservasi<br>kamar Anda.
+      </h1>
+
+      <p>
+        Isi formulir singkat berikut. Setelah dikirim,
+        detail booking akan langsung dibuat menjadi pesan
+        WhatsApp untuk dikirim ke pihak hotel.
+      </p>
+
+    </div>
+
+  </section>
+
+
+  <section class="booking-section">
+
+    <div class="container">
+
+      <div class="booking-layout">
+
+
+        <!-- INFO -->
+
+        <div class="booking-info">
+
+          <div class="section-label">Aurelia Hotel</div>
+
+          <h2>
+            Kami siap<br>
+            menyambut Anda.
+          </h2>
+
+          <p>
+            Isi data reservasi dengan benar agar tim hotel
+            dapat membantu memproses booking Anda melalui
+            WhatsApp.
+          </p>
+
+          <div class="booking-contact">
+
+            <div class="contact-item">
+
+              <div class="contact-icon">⌕</div>
+
+              <div>
+                <strong>Lokasi</strong><br>
+                <div>Padang, Sumatera Barat</div>
+              </div>
+
+            </div>
+
+            <div class="contact-item">
+
+              <div class="contact-icon">☎</div>
+
+              <div>
+                <strong>WhatsApp Reservation</strong><br>
+                <div>0823 7240 3757</div>
+              </div>
+
+            </div>
+
+            <div class="contact-item">
+
+              <div class="contact-icon">◷</div>
+
+              <div>
+                <strong>Reservation Service</strong><br>
+                <div>24 Jam / 7 Hari</div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- FORM -->
+
+        <form class="booking-form" id="bookingForm">
+
+          <div class="form-title">
+            Detail Booking
+          </div>
+
+          <div class="form-subtitle">
+            Semua data akan dikirim melalui WhatsApp.
+          </div>
+
+
+          <div class="form-grid">
+
+            <div class="field">
+
+              <label for="name">
+                Nama Lengkap
+              </label>
+
+              <input
+                id="name"
+                type="text"
+                placeholder="Nama Anda"
+                required>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="phone">
+                Nomor WhatsApp
+              </label>
+
+              <input
+                id="phone"
+                type="tel"
+                placeholder="08xxxxxxxxxx"
+                required>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="room">
+                Pilihan Kamar
+              </label>
+
+              <select id="room" required>
+
+                <option value="">
+                  Pilih kamar
+                </option>
+
+                <option value="Deluxe Room">
+                  Deluxe Room — Rp 850.000
+                </option>
+
+                <option value="Executive Room">
+                  Executive Room — Rp 1.250.000
+                </option>
+
+                <option value="Luxury Suite">
+                  Luxury Suite — Rp 2.100.000
+                </option>
+
+              </select>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="guests">
+                Jumlah Tamu
+              </label>
+
+              <select id="guests" required>
+
+                <option value="">
+                  Pilih jumlah
+                </option>
+
+                <option>1 Orang</option>
+                <option>2 Orang</option>
+                <option>3 Orang</option>
+                <option>4 Orang</option>
+                <option>5+ Orang</option>
+
+              </select>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="checkin">
+                Check-in
+              </label>
+
+              <input
+                id="checkin"
+                type="date"
+                required>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="checkout">
+                Check-out
+              </label>
+
+              <input
+                id="checkout"
+                type="date"
+                required>
+
+            </div>
+
+
+            <div class="field full">
+
+              <label for="request">
+                Permintaan Khusus
+              </label>
+
+              <input
+                id="request"
+                type="text"
+                placeholder="Contoh: kamar lantai tinggi, honeymoon, dll.">
+
+            </div>
+
+          </div>
+
+
+          <button
+            type="submit"
+            class="submit">
+            Konfirmasi & Kirim ke WhatsApp →
+          </button>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+  <div class="container">
+
+    <div class="footer-grid">
+
+      <div class="footer-brand">
+
+        <h2>AURELIA</h2>
+
+        <p>
+          A modern hospitality experience designed around
+          comfort, privacy, and memorable moments.
+        </p>
+
+      </div>
+
+
+      <div>
+
+        <h4>Explore</h4>
+
+        <ul>
+          <li>
+            <a href="#" onclick="showPage('home');return false;">
+              Beranda
+            </a>
+          </li>
+
+          <li>
+            <a href="#" onclick="showPage('rooms');return false;">
+              Kamar
+            </a>
+          </li>
+
+          <li>
+            <a href="#" onclick="showPage('booking');return false;">
+              Booking
+            </a>
+          </li>
+        </ul>
+
+      </div>
+
+
+      <div>
+
+        <h4>Services</h4>
+
+        <ul>
+          <li>24/7 Guest Service</li>
+          <li>Free Wi-Fi</li>
+          <li>Premium Rooms</li>
+          <li>Hotel Reservation</li>
+        </ul>
+
+      </div>
+
+
+      <div>
+
+        <h4>Contact</h4>
+
+        <ul>
+
+          <li>
+            <a
+              href="https://wa.me/6282372403757"
+              target="_blank">
+              WhatsApp
+            </a>
+          </li>
+
+          <li>Padang, Indonesia</li>
+          <li>24 Hours Reservation</li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+
+    <div class="copyright">
+
+      <span>
+        © 2026 Aurelia Hotel. All rights reserved.
+      </span>
+
+      <span>
+        Crafted for premium hospitality.
+      </span>
+
+    </div>
+
+  </div>
+
+</footer>
+
+
+<!-- TOAST -->
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+
+/* =====================================
+   HOTEL WEBSITE — JAVASCRIPT
+===================================== */
+
+const WHATSAPP_NUMBER = "6282372403757";
+
+const pages = document.querySelectorAll(".page");
+const navLinks = document.querySelectorAll(".nav-link");
+const navMenu = document.getElementById("navLinks");
+
+
+/* =====================================
+   LOADER
+===================================== */
+
+window.addEventListener("load", () => {
+
+  setTimeout(() => {
+
+    document
+      .getElementById("loader")
+      .classList.add("hide");
+
+  }, 800);
+
+});
+
+
+/* =====================================
+   PAGE NAVIGATION
+===================================== */
+
+function showPage(pageName){
+
+  pages.forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const selectedPage =
+    document.getElementById(pageName);
+
+  if(selectedPage){
+    selectedPage.classList.add("active");
+  }
+
+  navLinks.forEach(link => {
+
+    link.classList.remove("active");
+
+    if(link.dataset.page === pageName){
+      link.classList.add("active");
+    }
+
+  });
+
+  navMenu.classList.remove("open");
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+}
+
+
+/* =====================================
+   MOBILE MENU
+===================================== */
+
+function toggleMenu(){
+
+  navMenu.classList.toggle("open");
+
+}
+
+
+/* =====================================
+   SELECT ROOM
+===================================== */
+
+function selectRoom(roomName){
+
+  document
+    .getElementById("room")
+    .value = roomName;
+
+  showPage("booking");
+
+  setTimeout(() => {
+
+    document
+      .getElementById("room")
+      .scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+      });
+
+  },400);
+
+  showToast(
+    roomName + " dipilih. Silakan lengkapi data booking."
+  );
+
+}
+
+
+/* =====================================
+   DATE VALIDATION
+===================================== */
+
+const today =
+  new Date().toISOString().split("T")[0];
+
+document
+  .getElementById("checkin")
+  .setAttribute("min",today);
+
+document
+  .getElementById("checkout")
+  .setAttribute("min",today);
+
+
+document
+  .getElementById("checkin")
+  .addEventListener("change", function(){
+
+    document
+      .getElementById("checkout")
+      .setAttribute("min",this.value);
+
+  });
+
+
+/* =====================================
+   BOOKING FORM
+===================================== */
+
+document
+  .getElementById("bookingForm")
+  .addEventListener("submit",function(event){
+
+    event.preventDefault();
+
+    const name =
+      document.getElementById("name").value.trim();
+
+    const phone =
+      document.getElementById("phone").value.trim();
+
+    const room =
+      document.getElementById("room").value;
+
+    const guests =
+      document.getElementById("guests").value;
+
+    const checkin =
+      document.getElementById("checkin").value;
+
+    const checkout =
+      document.getElementById("checkout").value;
+
+    const request =
+      document.getElementById("request").value.trim();
+
+
+    if(!name || !phone || !room ||
+       !guests || !checkin || !checkout){
+
+      showToast(
+        "Mohon lengkapi semua data booking."
+      );
+
+      return;
+
+    }
+
+
+    const inDate =
+      new Date(checkin);
+
+    const outDate =
+      new Date(checkout);
+
+
+    if(outDate <= inDate){
+
+      showToast(
+        "Tanggal check-out harus setelah check-in."
+      );
+
+      return;
+
+    }
+
+
+    const formatDate = date => {
+
+      const d = new Date(date);
+
+      return d.toLocaleDateString(
+        "id-ID",
+        {
+          day:"2-digit",
+          month:"long",
+          year:"numeric"
+        }
+      );
+
+    };
+
+
+    const message =
+`Halo Aurelia Hotel 👋
+
+Saya ingin melakukan reservasi kamar.
+
+━━━━━━━━━━━━━━━━━━
+DETAIL RESERVASI
+━━━━━━━━━━━━━━━━━━
+
+👤 Nama:
+${name}
+
+📱 WhatsApp:
+${phone}
+
+🏨 Kamar:
+${room}
+
+👥 Jumlah Tamu:
+${guests}
+
+📅 Check-in:
+${formatDate(checkin)}
+
+📅 Check-out:
+${formatDate(checkout)}
+
+📝 Permintaan Khusus:
+${request || "Tidak ada"}
+
+━━━━━━━━━━━━━━━━━━
+
+Mohon informasi ketersediaan kamar dan total biaya reservasi.
+
+Terima kasih 🙏`;
+
+
+    const whatsappURL =
+      "https://wa.me/" +
+      WHATSAPP_NUMBER +
+      "?text=" +
+      encodeURIComponent(message);
+
+
+    showToast(
+      "Membuka WhatsApp..."
+    );
+
+
+    setTimeout(() => {
+
+      window.open(
+        whatsappURL,
+        "_blank"
+      );
+
+    },700);
+
+  });
+
+
+/* =====================================
+   TOAST
+===================================== */
+
+let toastTimer;
+
+function showToast(message){
+
+  const toast =
+    document.getElementById("toast");
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer =
+    setTimeout(() => {
+
+      toast.classList.remove("show");
+
+    },3500);
+
+}
+
+
+/* =====================================
+   CLOSE MOBILE MENU WHEN CLICK OUTSIDE
+===================================== */
+
+document.addEventListener("click",function(event){
+
+  const header =
+    document.querySelector(".header");
+
+  if(
+    !header.contains(event.target) &&
+    navMenu.classList.contains("open")
+  ){
+
+    navMenu.classList.remove("open");
+
+  }
+
+});
+
+
+/* =====================================
+   PREVENT OLD HASH BEHAVIOR
+===================================== */
+
+window.addEventListener("hashchange",function(){
+
+  history.replaceState(
+    null,
+    "",
+    window.location.pathname
+  );
+
+});
+
+</script>
+
+</body>
+</html>
